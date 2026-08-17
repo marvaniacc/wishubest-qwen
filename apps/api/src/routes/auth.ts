@@ -4,7 +4,12 @@ import { users, patientProfiles, providerProfiles, affiliateProfiles } from '../
 import { db } from '../db/index.js';
 import { registerSchema, loginSchema } from '../schemas/auth.js';
 
-export async function authRoutes(fastify: FastifyInstance) {
+export async function authRoutes(fastify: FastifyInstance, options: any) {
+  // Ensure auth plugin is registered
+  if (!fastify.authenticate) {
+    throw new Error('Auth plugin not registered');
+  }
+
   // Register
   fastify.post('/register', {
     schema: {
