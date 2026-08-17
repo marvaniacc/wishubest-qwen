@@ -2,37 +2,27 @@ import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { eq } from 'drizzle-orm';
 import { users, patientProfiles, providerProfiles, affiliateProfiles } from '../db/schema/index.js';
 import { db } from '../db/index.js';
-import { registerSchema, loginSchema } from '../schemas/auth.js';
 
 export async function authRoutes(fastify: FastifyInstance, options: any) {
-  // Ensure auth plugin is registered
-  if (!fastify.authenticate) {
-    throw new Error('Auth plugin not registered');
-  }
-
   // Register
   fastify.post('/register', {
-    schema: {
-      body: registerSchema,
-      response: {
-        201: {
-          type: 'object',
-          properties: {
-            id: { type: 'string' },
-            email: { type: 'string' },
-            role: { type: 'string' },
-          },
-        },
-        400: {
-          type: 'object',
-          properties: {
-            error: { type: 'string' },
-          },
-        },
-      },
-    },
-    handler: async (request: FastifyRequest<{ Body: { email: string; password: string; role: string; profile?: any } }>, reply: FastifyReply) => {
+    handler: async (request: FastifyRequest<{ Body: { email: string; password: string; role: string; profile?: any | null } }>, reply: FastifyReply) => {
       const { email, password, role, profile } = request.body;
+
+      // Validate email
+      if (!email || !email.includes('@')) {
+        return reply.status(400).send({ error: 'Invalid email address' });
+      }
+
+      // Validate password
+      if (!password || password.length < 8) {
+        return reply.status(400).send({ error: 'Password must be at least 8 characters' });
+      }
+
+      // Validate role
+      if (!['patient', 'provider', 'affiliate'].includes(role)) {
+        return reply.status(400).send({ error: 'Invalid role' });
+      }
 
       // Check if user exists
       const existingUser = await db.query.users.findFirst({
@@ -97,27 +87,13 @@ export async function authRoutes(fastify: FastifyInstance, options: any) {
 
   // Login
   fastify.post('/login', {
-    schema: {
-      body: loginSchema,
-      response: {
-        200: {
-          type: 'object',
-          properties: {
-            id: { type: 'string' },
-            email: { type: 'string' },
-            role: { type: 'string' },
-          },
-        },
-        401: {
-          type: 'object',
-          properties: {
-            error: { type: 'string' },
-          },
-        },
-      },
-    },
     handler: async (request: FastifyRequest<{ Body: { email: string; password: string } }>, reply: FastifyReply) => {
       const { email, password } = request.body;
+
+      // Validate
+      if (!email || !password) {
+        return reply.status(400).send({ error: 'Email and password are required' });
+      }
 
       // Find user
       const user = await db.query.users.findFirst({

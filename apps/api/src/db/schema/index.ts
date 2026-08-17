@@ -685,3 +685,10 @@ export const tagTranslationRelations = relations(tagTranslations, ({ one }) => (
     references: [tags.id],
   }),
 }));
+
+export const sessionRelations = relations(sessions, ({ one }) => ({
+  user: one(users, {
+    fields: [sessions.userId],
+    references: [users.id],
+  }),
+}));

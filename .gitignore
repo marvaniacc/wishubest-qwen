@@ -6,7 +6,7 @@ node_modules/
 # Build outputs
 dist/
 build/
-coverage/
+target/
 
 # Logs
 *.log
@@ -36,11 +36,13 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Testing
-.mypy_cache/
-.pytest_cache/
+# Coverage reports
 coverage/
+htmlcov/
+.coverage
 
-# Package manager
-pnpm-lock.yaml
+# TypeScript/JavaScript
+*.tsbuildinfo
+.next/
+.nuxt/
 ```

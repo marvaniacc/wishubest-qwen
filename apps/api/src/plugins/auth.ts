@@ -1,6 +1,7 @@
+import fp from 'fastify-plugin';
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { eq } from 'drizzle-orm';
-import { users, sessions, patientProfiles, providerProfiles, affiliateProfiles, adminProfiles } from '../db/schema/index.js';
+import { users, sessions } from '../db/schema/index.js';
 import { db } from '../db/index.js';
 import * as argon2 from 'argon2';
 import { randomUUID } from 'crypto';
@@ -20,7 +21,7 @@ declare module 'fastify' {
   }
 }
 
-export async function authPlugin(fastify: FastifyInstance) {
+async function authPlugin(fastify: FastifyInstance) {
   // Hash password
   fastify.decorate('hashPassword', async (password: string) => {
     return await argon2.hash(password, { type: argon2.argon2id });
@@ -109,3 +110,7 @@ export async function authPlugin(fastify: FastifyInstance) {
     };
   });
 }
+
+export default fp(authPlugin, {
+  name: 'auth-plugin',
+});
